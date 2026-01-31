@@ -1,0 +1,113 @@
+---
+title: AsciiDoc Syntax Guide
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# AsciiDoc Syntax Guide
+
+<AsciiDoc content={`
+= AsciiDoc Syntax Reference
+
+== Text Formatting
+
+*Bold text* is wrapped in asterisks.
+
+_Italic text_ is wrapped in underscores.
+
+\`Monospace text\` uses backticks.
+
+*_Bold and italic_* can be combined.
+
+== Lists
+
+=== Unordered List
+
+* Item one
+* Item two
+** Nested item
+** Another nested item
+* Item three
+
+=== Ordered List
+
+. First step
+. Second step
+.. Sub-step A
+.. Sub-step B
+. Third step
+
+=== Checklist
+
+* [x] Completed task
+* [ ] Pending task
+* [x] Another completed task
+
+== Tables
+
+[cols="1,2,1"]
+|===
+|Name |Description |Status
+
+|Feature A
+|Main feature description
+|Active
+
+|Feature B
+|Secondary feature
+|Beta
+
+|Feature C
+|Upcoming feature
+|Planned
+|===
+
+== Admonitions
+
+NOTE: This is a note admonition.
+
+TIP: This is a tip admonition.
+
+IMPORTANT: This is important information.
+
+WARNING: This is a warning.
+
+CAUTION: Proceed with caution.
+
+== Code Blocks
+
+[source,typescript]
+----
+interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+function getUser(id: string): User {
+  return { id, name: 'John', email: 'john@example.com' };
+}
+----
+
+[source,bash]
+----
+# Install dependencies
+npm install
+
+# Run development server
+npm run dev
+----
+
+== Links and References
+
+Visit https://asciidoctor.org[Asciidoctor] for more information.
+
+See <<_tables>> for table examples.
+
+== Blockquotes
+
+[quote, Albert Einstein]
+____
+Imagination is more important than knowledge.
+____
+`} />

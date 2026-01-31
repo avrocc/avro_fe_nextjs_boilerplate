@@ -1,0 +1,107 @@
+---
+title: API Reference
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# API Reference
+
+<AsciiDoc content={`
+= API Reference
+
+== Authentication
+
+All API requests require authentication using Bearer tokens.
+
+[source,bash]
+----
+curl -H "Authorization: Bearer YOUR_TOKEN" \\
+  https://api.example.com/v1/users
+----
+
+== Endpoints
+
+=== Users
+
+[cols="1,2,3"]
+|===
+|Method |Endpoint |Description
+
+|GET
+|\`/api/users\`
+|List all users
+
+|GET
+|\`/api/users/:id\`
+|Get user by ID
+
+|POST
+|\`/api/users\`
+|Create new user
+
+|PUT
+|\`/api/users/:id\`
+|Update user
+
+|DELETE
+|\`/api/users/:id\`
+|Delete user
+|===
+
+=== Request Example
+
+[source,json]
+----
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "role": "admin"
+}
+----
+
+=== Response Example
+
+[source,json]
+----
+{
+  "id": "usr_123",
+  "name": "John Doe",
+  "email": "john@example.com",
+  "role": "admin",
+  "createdAt": "2025-01-15T10:30:00Z"
+}
+----
+
+== Error Handling
+
+[cols="1,2"]
+|===
+|Code |Description
+
+|400
+|Bad Request - Invalid input
+
+|401
+|Unauthorized - Invalid or missing token
+
+|403
+|Forbidden - Insufficient permissions
+
+|404
+|Not Found - Resource doesn't exist
+
+|500
+|Internal Server Error
+|===
+
+NOTE: All errors return a JSON object with \`error\` and \`message\` fields.
+
+== Rate Limiting
+
+API requests are limited to:
+
+* *100 requests/minute* for authenticated users
+* *10 requests/minute* for unauthenticated requests
+
+IMPORTANT: Exceeding rate limits will result in a 429 Too Many Requests response.
+`} />

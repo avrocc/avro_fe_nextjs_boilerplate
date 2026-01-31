@@ -1,0 +1,36 @@
+---
+title: AsciiDoc Examples
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# AsciiDoc Examples
+
+This section demonstrates AsciiDoc rendering within the documentation.
+
+<AsciiDoc content={`
+= Welcome to AsciiDoc
+
+AsciiDoc is a lightweight markup language for authoring technical content.
+
+== Why AsciiDoc?
+
+* *Powerful* - More features than Markdown
+* *Semantic* - Better structure for technical documentation
+* *Portable* - Convert to HTML, PDF, EPUB, and more
+
+== Quick Example
+
+Here's a simple code block:
+
+[source,javascript]
+----
+function hello() {
+  console.log('Hello from AsciiDoc!');
+}
+----
+
+NOTE: AsciiDoc supports admonitions like this note.
+
+TIP: Use AsciiDoc for complex technical documentation.
+`} />
