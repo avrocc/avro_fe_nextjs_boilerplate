@@ -1,0 +1,189 @@
+---
+title: Configuration Guide
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# Configuration
+
+<AsciiDoc content={`
+= Configuration Guide
+
+Learn how to configure AVRO for your specific needs.
+
+== Configuration Files
+
+AVRO uses several configuration files:
+
+[source]
+----
+project-root/
+├── next.config.mjs      # Next.js configuration
+├── tsconfig.json        # TypeScript settings
+├── package.json         # Project dependencies
+└── .env.local           # Environment variables (create this)
+----
+
+== Environment Variables
+
+Create a \`.env.local\` file in your project root:
+
+[source,bash]
+----
+# Application
+NEXT_PUBLIC_APP_NAME=AVRO Docs
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Features
+NEXT_PUBLIC_ENABLE_ANALYTICS=false
+NEXT_PUBLIC_ENABLE_SEARCH=true
+
+# API (if needed)
+API_SECRET_KEY=your-secret-key-here
+----
+
+WARNING: Never commit \`.env.local\` to version control. It contains sensitive data.
+
+== Next.js Configuration
+
+The \`next.config.mjs\` file controls build behavior:
+
+[source,javascript]
+----
+import nextra from 'nextra'
+
+const withNextra = nextra({
+  latex: true,              // Enable LaTeX math support
+  search: {
+    codeblocks: false       // Exclude code from search
+  },
+  contentDirBasePath: '/docs'
+})
+
+export default withNextra({
+  output: 'export',         // Static export for GitHub Pages
+  images: {
+    unoptimized: true       // Required for static export
+  }
+})
+----
+
+== Theme Configuration
+
+=== Color Customization
+
+Edit \`app/globals.css\` to customize colors:
+
+[source,css]
+----
+:root {
+  --nextra-primary-hue: 212deg;      /* Blue theme */
+  --nextra-primary-saturation: 100%;
+}
+
+.dark {
+  --nextra-primary-hue: 204deg;      /* Slightly different for dark mode */
+  --nextra-primary-saturation: 90%;
+}
+----
+
+=== Available Color Presets
+
+[cols="1,1,2"]
+|===
+|Theme |Hue Value |Description
+
+|Blue (Default)
+|212deg
+|Professional, trustworthy
+
+|Green
+|142deg
+|Fresh, growth-oriented
+
+|Purple
+|270deg
+|Creative, innovative
+
+|Orange
+|25deg
+|Energetic, friendly
+
+|Red
+|0deg
+|Bold, attention-grabbing
+|===
+
+== Content Configuration
+
+=== Navigation Structure
+
+Edit \`content/_meta.ts\` to customize navigation:
+
+[source,typescript]
+----
+export default {
+  index: 'Introduction',
+  'getting-started': 'Getting Started',
+  guides: {
+    title: 'Guides',
+    type: 'folder'
+  },
+  '---': {
+    type: 'separator'
+  },
+  'external-link': {
+    title: 'External Resource ↗',
+    href: 'https://example.com',
+    newWindow: true
+  }
+}
+----
+
+=== Page Metadata
+
+Each MDX file can have frontmatter:
+
+[source,yaml]
+----
+---
+title: Page Title
+description: SEO description
+---
+----
+
+== Advanced Configuration
+
+=== Custom Components
+
+Register global MDX components in \`mdx-components.tsx\`:
+
+[source,typescript]
+----
+import { useMDXComponents as getDocsMDXComponents } from 'nextra-theme-docs'
+import { AsciiDoc } from './components/AsciiDoc'
+
+export function useMDXComponents() {
+  return {
+    ...getDocsMDXComponents(),
+    AsciiDoc,  // Now available in all MDX files
+  }
+}
+----
+
+=== Build Optimization
+
+For faster builds, add to \`next.config.mjs\`:
+
+[source,javascript]
+----
+export default withNextra({
+  // ... other config
+  experimental: {
+    optimizePackageImports: ['nextra', 'nextra-theme-docs']
+  }
+})
+----
+
+TIP: Run \`npm run build\` regularly during development to catch configuration errors early.
+`} />

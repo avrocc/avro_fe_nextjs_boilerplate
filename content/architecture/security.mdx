@@ -1,0 +1,229 @@
+---
+title: Security
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# Security
+
+<AsciiDoc content={`
+= Security Architecture
+
+Security considerations for the AVRO documentation system.
+
+== Security Model
+
+=== Static Site Advantages
+
+[cols="1,2"]
+|===
+|Benefit |Description
+
+|No Server-Side Code
+|Eliminates injection attacks (SQL, command, etc.)
+
+|No Database
+|No data breach risk from database compromise
+
+|No Authentication
+|Public docs don't need user management
+
+|Immutable Deployments
+|Each deploy is a fresh, known-good state
+|===
+
+== Threat Model
+
+=== In Scope
+
+[source]
+----
+┌─────────────────────────────────────────────────────────┐
+│                    Attack Surface                        │
+├─────────────────────────────────────────────────────────┤
+│  • Client-side XSS (through user content)               │
+│  • Supply chain attacks (npm dependencies)              │
+│  • CDN/hosting compromise                               │
+│  • DNS hijacking                                        │
+│  • Man-in-the-middle (without HTTPS)                   │
+└─────────────────────────────────────────────────────────┘
+----
+
+=== Out of Scope
+
+* Server-side vulnerabilities (no server)
+* Database attacks (no database)
+* Authentication bypass (no auth)
+
+== Security Controls
+
+=== Content Security Policy
+
+Recommended CSP header (configure in hosting):
+
+[source]
+----
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'unsafe-inline' 'unsafe-eval';
+  style-src 'self' 'unsafe-inline';
+  img-src 'self' data: https:;
+  font-src 'self';
+  connect-src 'self';
+  frame-ancestors 'none';
+----
+
+WARNING: \`unsafe-inline\` and \`unsafe-eval\` are required for Next.js but weaken CSP protection.
+
+=== HTTPS Enforcement
+
+GitHub Pages automatically provides HTTPS:
+
+[source]
+----
+┌──────────┐     HTTPS      ┌──────────────┐
+│  User    │───────────────▶│ GitHub Pages │
+│ Browser  │◀───────────────│    (TLS)     │
+└──────────┘                └──────────────┘
+----
+
+=== Subresource Integrity
+
+For external scripts, use SRI:
+
+[source,html]
+----
+<script
+  src="https://cdn.example.com/script.js"
+  integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/..."
+  crossorigin="anonymous">
+</script>
+----
+
+== Dependency Security
+
+=== Vulnerability Scanning
+
+Regular dependency audits:
+
+[source,bash]
+----
+# Check for vulnerabilities
+npm audit
+
+# Fix automatically where possible
+npm audit fix
+
+# Check for outdated packages
+npm outdated
+----
+
+=== Lock File Integrity
+
+The \`package-lock.json\` ensures reproducible builds:
+
+[source,json]
+----
+{
+  "packages": {
+    "node_modules/example": {
+      "version": "1.2.3",
+      "resolved": "https://registry.npmjs.org/...",
+      "integrity": "sha512-..."  // Cryptographic hash
+    }
+  }
+}
+----
+
+IMPORTANT: Always commit \`package-lock.json\` to version control.
+
+=== Automated Updates
+
+Use Dependabot for automatic security updates:
+
+[source,yaml]
+----
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+----
+
+== XSS Prevention
+
+=== AsciiDoc Component Safety
+
+The AsciiDoc component uses \`dangerouslySetInnerHTML\`:
+
+[source,typescript]
+----
+// Current implementation (trusts content)
+<div dangerouslySetInnerHTML={{ __html: html }} />
+----
+
+CAUTION: Only use trusted AsciiDoc content. Never render user-submitted content without sanitization.
+
+=== Recommended Sanitization
+
+For user content, add DOMPurify:
+
+[source,typescript]
+----
+import DOMPurify from 'dompurify'
+
+const sanitizedHtml = DOMPurify.sanitize(html, {
+  ALLOWED_TAGS: ['p', 'strong', 'em', 'code', 'pre', 'ul', 'ol', 'li'],
+  ALLOWED_ATTR: ['class']
+})
+----
+
+== Build Security
+
+=== CI/CD Security
+
+[cols="1,2"]
+|===
+|Practice |Implementation
+
+|Minimal Permissions
+|GitHub Actions uses \`contents: read\`
+
+|No Secrets in Logs
+|Use GitHub Secrets, not env vars
+
+|Pinned Actions
+|Use commit SHA, not tags
+
+|Build Isolation
+|Fresh environment each build
+|===
+
+=== Secrets Management
+
+[source,yaml]
+----
+# GOOD: Use GitHub Secrets
+env:
+  API_KEY: \${{ secrets.API_KEY }}
+
+# BAD: Hardcoded secrets
+env:
+  API_KEY: "sk-123456789"  # Never do this!
+----
+
+== Security Checklist
+
+* [x] HTTPS enabled (automatic with GitHub Pages)
+* [x] No sensitive data in repository
+* [x] Dependencies regularly updated
+* [x] Package lock file committed
+* [ ] CSP headers configured (hosting-dependent)
+* [ ] Security headers configured (hosting-dependent)
+* [ ] Dependabot enabled for auto-updates
+
+TIP: Run \`npm audit\` before each release to catch known vulnerabilities.
+`} />

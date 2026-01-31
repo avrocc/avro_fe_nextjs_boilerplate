@@ -1,5 +1,8 @@
 export default {
   index: 'Introduction',
   'getting-started': 'Getting Started',
-  asciidoc: 'AsciiDoc Examples'
+  guides: 'Guides',
+  architecture: 'Architecture',
+  tutorials: 'Tutorials',
+  asciidoc: 'AsciiDoc Reference'
 }

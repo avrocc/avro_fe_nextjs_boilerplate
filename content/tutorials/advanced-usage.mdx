@@ -1,0 +1,294 @@
+---
+title: Advanced Usage
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# Advanced Usage
+
+<AsciiDoc content={`
+= Advanced Usage Guide
+
+Take your AVRO documentation to the next level.
+
+== Custom React Components
+
+=== Creating a Component
+
+Create \`components/Callout.tsx\`:
+
+[source,typescript]
+----
+interface CalloutProps {
+  type: 'info' | 'warning' | 'error'
+  title: string
+  children: React.ReactNode
+}
+
+export function Callout({ type, title, children }: CalloutProps) {
+  const colors = {
+    info: 'bg-blue-50 border-blue-500',
+    warning: 'bg-yellow-50 border-yellow-500',
+    error: 'bg-red-50 border-red-500'
+  }
+
+  return (
+    <div className={\`p-4 border-l-4 \${colors[type]} rounded\`}>
+      <h4 className="font-bold">{title}</h4>
+      <div>{children}</div>
+    </div>
+  )
+}
+----
+
+=== Using in MDX
+
+[source,mdx]
+----
+import { Callout } from '../components/Callout'
+
+<Callout type="warning" title="Attention">
+  This is important information!
+</Callout>
+----
+
+== Advanced AsciiDoc Features
+
+=== Including External Files
+
+Create reusable content snippets:
+
+[source]
+----
+// content/snippets/disclaimer.adoc
+IMPORTANT: This is beta software. Use at your own risk.
+----
+
+Reference in your docs:
+
+[source,asciidoc]
+----
+= My Page
+
+Some content here.
+
+include::snippets/disclaimer.adoc[]
+----
+
+NOTE: File includes require custom loader configuration.
+
+=== Conditional Content
+
+[source,asciidoc]
+----
+ifdef::env-production[]
+This only shows in production builds.
+endif::[]
+
+ifndef::env-production[]
+This only shows in development.
+endif::[]
+----
+
+=== Custom Styling
+
+Target specific AsciiDoc elements:
+
+[source,css]
+----
+/* Style specific admonition types */
+.asciidoc-content .admonitionblock.note .icon::before {
+  content: "ℹ️";
+}
+
+.asciidoc-content .admonitionblock.warning .icon::before {
+  content: "⚠️";
+}
+
+/* Custom table styling */
+.asciidoc-content table.striped tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.02);
+}
+----
+
+== MDX Advanced Patterns
+
+=== Dynamic Imports
+
+Lazy-load heavy components:
+
+[source,typescript]
+----
+import dynamic from 'next/dynamic'
+
+const HeavyChart = dynamic(() => import('./HeavyChart'), {
+  loading: () => <p>Loading chart...</p>,
+  ssr: false
+})
+----
+
+=== Custom MDX Components
+
+Override default elements in \`mdx-components.tsx\`:
+
+[source,typescript]
+----
+export function useMDXComponents() {
+  return {
+    ...docsComponents,
+    // Custom heading with anchor links
+    h2: ({ children, id }) => (
+      <h2 id={id} className="group">
+        {children}
+        <a href={\`#\${id}\`} className="opacity-0 group-hover:opacity-100">
+          #
+        </a>
+      </h2>
+    ),
+    // Custom code blocks
+    pre: ({ children }) => (
+      <div className="relative">
+        <CopyButton />
+        <pre>{children}</pre>
+      </div>
+    )
+  }
+}
+----
+
+== Theme Customization
+
+=== Custom Color Schemes
+
+Create multiple color themes:
+
+[source,css]
+----
+/* Ocean theme */
+[data-theme="ocean"] {
+  --nextra-primary-hue: 200deg;
+  --nextra-primary-saturation: 80%;
+}
+
+/* Forest theme */
+[data-theme="forest"] {
+  --nextra-primary-hue: 140deg;
+  --nextra-primary-saturation: 60%;
+}
+
+/* Sunset theme */
+[data-theme="sunset"] {
+  --nextra-primary-hue: 20deg;
+  --nextra-primary-saturation: 90%;
+}
+----
+
+=== Theme Switcher Component
+
+[source,typescript]
+----
+'use client'
+import { useState } from 'react'
+
+const themes = ['default', 'ocean', 'forest', 'sunset']
+
+export function ThemeSwitcher() {
+  const [theme, setTheme] = useState('default')
+
+  const handleChange = (newTheme: string) => {
+    setTheme(newTheme)
+    document.documentElement.setAttribute('data-theme', newTheme)
+  }
+
+  return (
+    <select value={theme} onChange={(e) => handleChange(e.target.value)}>
+      {themes.map(t => (
+        <option key={t} value={t}>{t}</option>
+      ))}
+    </select>
+  )
+}
+----
+
+== Performance Optimization
+
+=== Image Optimization
+
+For better performance, pre-optimize images:
+
+[source,bash]
+----
+# Using sharp
+npx sharp-cli --input ./public/images/*.png --output ./public/images/optimized/ --resize 1200
+----
+
+=== Code Splitting
+
+Split large documentation sections:
+
+[source,typescript]
+----
+// Use dynamic imports for heavy pages
+const HeavyDocSection = dynamic(
+  () => import('./HeavyDocSection'),
+  { ssr: true }
+)
+----
+
+=== Caching Headers
+
+Configure caching in your hosting:
+
+[source]
+----
+# Vercel (vercel.json)
+{
+  "headers": [
+    {
+      "source": "/_next/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}
+----
+
+== SEO Optimization
+
+=== Page Metadata
+
+[source,mdx]
+----
+---
+title: My Page Title
+description: Comprehensive description for search engines (150-160 chars)
+---
+----
+
+=== Structured Data
+
+Add JSON-LD for rich snippets:
+
+[source,typescript]
+----
+export const metadata = {
+  other: {
+    'application/ld+json': JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'TechArticle',
+      headline: 'My Documentation',
+      author: {
+        '@type': 'Organization',
+        name: 'AVRO'
+      }
+    })
+  }
+}
+----
+
+TIP: Use https://search.google.com/test/rich-results[Google's Rich Results Test] to validate structured data.
+`} />

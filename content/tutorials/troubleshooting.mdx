@@ -1,0 +1,333 @@
+---
+title: Troubleshooting
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# Troubleshooting
+
+<AsciiDoc content={`
+= Troubleshooting Guide
+
+Solutions to common issues with AVRO documentation.
+
+== Build Errors
+
+=== Module Not Found
+
+*Error:*
+[source]
+----
+Module not found: Can't resolve 'some-package'
+----
+
+*Solutions:*
+
+1. Install missing package:
+[source,bash]
+----
+npm install some-package
+----
+
+2. Clear node_modules and reinstall:
+[source,bash]
+----
+rm -rf node_modules package-lock.json
+npm install
+----
+
+3. Check import path for typos
+
+=== TypeScript Errors
+
+*Error:*
+[source]
+----
+Type error: Property 'x' does not exist on type 'y'
+----
+
+*Solutions:*
+
+1. Check type definitions are installed:
+[source,bash]
+----
+npm install -D @types/package-name
+----
+
+2. Add type assertion if needed:
+[source,typescript]
+----
+const value = data as ExpectedType
+----
+
+3. Update tsconfig.json:
+[source,json]
+----
+{
+  "compilerOptions": {
+    "skipLibCheck": true
+  }
+}
+----
+
+=== MDX Parse Errors
+
+*Error:*
+[source]
+----
+Error: Could not parse MDX file
+----
+
+*Solutions:*
+
+1. Check for unescaped special characters:
+[source,mdx]
+----
+// BAD
+Use {curly} braces
+
+// GOOD
+Use \\{curly\\} braces
+// or
+Use \`{curly}\` braces
+----
+
+2. Ensure JSX is properly closed:
+[source,mdx]
+----
+// BAD
+<Component>
+
+// GOOD
+<Component />
+// or
+<Component></Component>
+----
+
+== Development Issues
+
+=== Hot Reload Not Working
+
+*Symptoms:* Changes not reflected in browser
+
+*Solutions:*
+
+1. Check file is saved
+2. Restart dev server:
+[source,bash]
+----
+# Stop server (Ctrl+C), then:
+npm run dev
+----
+
+3. Clear Next.js cache:
+[source,bash]
+----
+rm -rf .next
+npm run dev
+----
+
+=== Port Already in Use
+
+*Error:*
+[source]
+----
+Error: Port 3000 is already in use
+----
+
+*Solutions:*
+
+1. Find and kill process:
+[source,bash]
+----
+# macOS/Linux
+lsof -i :3000
+kill -9 <PID>
+
+# Windows
+netstat -ano | findstr :3000
+taskkill /PID <PID> /F
+----
+
+2. Use different port:
+[source,bash]
+----
+npm run dev -- -p 3001
+----
+
+=== Memory Issues
+
+*Error:*
+[source]
+----
+FATAL ERROR: CALL_AND_RETRY_LAST Allocation failed
+----
+
+*Solutions:*
+
+1. Increase Node.js memory:
+[source,bash]
+----
+NODE_OPTIONS="--max-old-space-size=4096" npm run build
+----
+
+2. Add to package.json:
+[source,json]
+----
+{
+  "scripts": {
+    "build": "NODE_OPTIONS='--max-old-space-size=4096' next build"
+  }
+}
+----
+
+== Deployment Issues
+
+=== GitHub Pages 404
+
+*Symptoms:* Site deploys but shows 404
+
+*Solutions:*
+
+1. Check basePath in next.config.mjs:
+[source,javascript]
+----
+export default withNextra({
+  basePath: '/repo-name',  // Must match repository name
+  // ...
+})
+----
+
+2. Ensure .nojekyll file exists in public/:
+[source,bash]
+----
+touch public/.nojekyll
+----
+
+3. Verify GitHub Pages source is set to "GitHub Actions"
+
+=== Assets Not Loading
+
+*Symptoms:* CSS/JS files return 404
+
+*Solutions:*
+
+1. Check assetPrefix configuration:
+[source,javascript]
+----
+export default withNextra({
+  basePath: '/repo-name',
+  assetPrefix: '/repo-name/',  // Note trailing slash
+})
+----
+
+2. Verify files exist in out/ after build:
+[source,bash]
+----
+ls -la out/_next/static/
+----
+
+=== Build Timeout
+
+*Symptoms:* GitHub Actions build exceeds time limit
+
+*Solutions:*
+
+1. Optimize build:
+[source,yaml]
+----
+- name: Cache dependencies
+  uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    key: \${{ runner.os }}-node-\${{ hashFiles('**/package-lock.json') }}
+----
+
+2. Use Turbopack:
+[source,json]
+----
+{
+  "scripts": {
+    "dev": "next dev --turbopack"
+  }
+}
+----
+
+== AsciiDoc Issues
+
+=== Content Not Rendering
+
+*Symptoms:* AsciiDoc shows raw text
+
+*Solutions:*
+
+1. Check component import:
+[source,mdx]
+----
+import { AsciiDoc } from '../../components/AsciiDoc'
+----
+
+2. Verify asciidoctor is installed:
+[source,bash]
+----
+npm list asciidoctor
+----
+
+3. Check browser console for JavaScript errors
+
+=== Styling Issues
+
+*Symptoms:* AsciiDoc renders but looks wrong
+
+*Solutions:*
+
+1. Ensure globals.css is imported in layout.tsx
+2. Check for CSS specificity conflicts
+3. Inspect element to find conflicting styles
+
+== Common Error Messages
+
+[cols="1,2"]
+|===
+|Error |Solution
+
+|"Hydration mismatch"
+|Add \`'use client'\` to component using browser APIs
+
+|"Invalid hook call"
+|Check React version compatibility
+
+|"ENOENT: no such file"
+|Verify file paths are correct
+
+|"Unexpected token"
+|Check for syntax errors in JS/TS files
+
+|"Maximum call stack"
+|Look for infinite loops or circular imports
+|===
+
+== Getting Help
+
+If you can't resolve an issue:
+
+1. Search existing issues: https://github.com/avrocc/avro_fe_nextjs_boilerplate/issues
+
+2. Check Nextra docs: https://nextra.site
+
+3. Open new issue with:
+   * Error message (full stack trace)
+   * Steps to reproduce
+   * Node.js and npm versions
+   * Operating system
+
+[source,bash]
+----
+# Gather system info
+node --version
+npm --version
+cat package.json | grep '"next"\\|"nextra"'
+----
+
+TIP: Include a minimal reproduction repository when reporting bugs.
+`} />

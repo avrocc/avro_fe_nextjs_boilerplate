@@ -1,0 +1,184 @@
+---
+title: System Design
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# System Design
+
+<AsciiDoc content={`
+= System Design
+
+Detailed system design documentation for AVRO.
+
+== Module Structure
+
+[source]
+----
+┌────────────────────────────────────────────────────────────────┐
+│                        Application Layer                        │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐         │
+│  │   Layout     │  │    Pages     │  │  Components  │         │
+│  │   System     │  │   (Routes)   │  │   Library    │         │
+│  └──────────────┘  └──────────────┘  └──────────────┘         │
+└────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌────────────────────────────────────────────────────────────────┐
+│                        Content Layer                            │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐         │
+│  │     MDX      │  │   AsciiDoc   │  │    Assets    │         │
+│  │   Content    │  │   Content    │  │   (Images)   │         │
+│  └──────────────┘  └──────────────┘  └──────────────┘         │
+└────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌────────────────────────────────────────────────────────────────┐
+│                     Build & Transform Layer                     │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐         │
+│  │    Nextra    │  │  Asciidoctor │  │   Webpack/   │         │
+│  │  Processor   │  │     .js      │  │   Turbopack  │         │
+│  └──────────────┘  └──────────────┘  └──────────────┘         │
+└────────────────────────────────────────────────────────────────┘
+----
+
+== Routing System
+
+=== App Router Structure
+
+Next.js 15 App Router provides file-based routing:
+
+[cols="1,2"]
+|===
+|Path |Route
+
+|\`app/page.tsx\`
+|\`/\`
+
+|\`app/docs/[[...mdxPath]]/page.tsx\`
+|\`/docs/*\` (catch-all)
+|===
+
+=== Dynamic Route Resolution
+
+[source,typescript]
+----
+// Catch-all route handles all documentation pages
+export const generateStaticParams = generateStaticParamsFor('mdxPath')
+
+// Resolves: /docs → content/index.mdx
+// Resolves: /docs/guides/installation → content/guides/installation.mdx
+----
+
+== State Management
+
+=== Theme State
+
+Theme state is managed by Nextra's built-in system:
+
+[source]
+----
+┌─────────────────┐
+│   User Action   │  (Toggle dark mode)
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  localStorage   │  (Persist preference)
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│   CSS Classes   │  (Apply theme)
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│   Re-render     │  (Update UI)
+└─────────────────┘
+----
+
+=== Search State
+
+Search is powered by Pagefind:
+
+* Index built at compile time
+* Client-side search execution
+* No server required
+
+== Error Handling
+
+=== Build-Time Errors
+
+[cols="1,2"]
+|===
+|Error Type |Handling
+
+|MDX Syntax Error
+|Build fails with location info
+
+|Missing Import
+|TypeScript compilation error
+
+|Invalid Configuration
+|Next.js validation error
+|===
+
+=== Runtime Errors
+
+[source,typescript]
+----
+// Error boundary in layout
+export default function RootLayout({ children }) {
+  return (
+    <html>
+      <body>
+        <ErrorBoundary fallback={<ErrorPage />}>
+          {children}
+        </ErrorBoundary>
+      </body>
+    </html>
+  )
+}
+----
+
+== Caching Strategy
+
+=== Build Cache
+
+[source]
+----
+.next/cache/           # Next.js build cache
+node_modules/.cache/   # Package cache
+----
+
+=== Browser Cache
+
+[cols="1,1,1"]
+|===
+|Asset Type |Cache Duration |Strategy
+
+|HTML
+|No cache
+|Always fresh
+
+|JS/CSS (hashed)
+|1 year
+|Immutable
+
+|Images
+|1 week
+|Stale-while-revalidate
+|===
+
+IMPORTANT: Hashed filenames ensure cache invalidation on content changes.
+
+== Scalability Considerations
+
+* *Horizontal Scaling*: CDN handles traffic distribution
+* *Build Performance*: Turbopack for fast incremental builds
+* *Content Growth*: File-based structure scales to thousands of pages
+* *Search*: Client-side indexing suitable for up to ~10,000 pages
+
+TIP: For very large documentation sites (10,000+ pages), consider server-side search with Algolia.
+`} />

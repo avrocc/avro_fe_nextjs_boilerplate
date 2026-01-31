@@ -1,0 +1,166 @@
+---
+title: Architecture Overview
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# Architecture
+
+<AsciiDoc content={`
+= Architecture Overview
+
+Understanding the AVRO documentation system architecture.
+
+== High-Level Architecture
+
+[source]
+----
+┌─────────────────────────────────────────────────────────────┐
+│                      User Browser                           │
+└─────────────────────────┬───────────────────────────────────┘
+                          │
+                          ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Static Hosting                           │
+│              (GitHub Pages / Vercel / CDN)                  │
+└─────────────────────────┬───────────────────────────────────┘
+                          │
+                          ▼
+┌─────────────────────────────────────────────────────────────┐
+│                   Pre-built HTML/CSS/JS                     │
+│                                                             │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
+│  │    MDX      │  │  AsciiDoc   │  │   Assets    │        │
+│  │   Pages     │  │  Content    │  │  (Images)   │        │
+│  └─────────────┘  └─────────────┘  └─────────────┘        │
+└─────────────────────────────────────────────────────────────┘
+----
+
+== Technology Stack
+
+[cols="1,2,2"]
+|===
+|Layer |Technology |Purpose
+
+|Framework
+|Next.js 15
+|React-based SSG with App Router
+
+|Documentation
+|Nextra 4
+|MDX processing, theming, search
+
+|Content
+|MDX + AsciiDoc
+|Rich documentation authoring
+
+|Styling
+|Tailwind CSS
+|Utility-first CSS framework
+
+|Build
+|Turbopack
+|Fast incremental builds
+
+|Hosting
+|GitHub Pages
+|Free static site hosting
+|===
+
+== Component Architecture
+
+[source]
+----
+app/
+├── layout.tsx              # Root layout (theme, navigation)
+├── page.tsx                # Home page (redirect to /docs)
+├── globals.css             # Global styles + theme vars
+└── docs/
+    └── [[...mdxPath]]/
+        └── page.tsx        # Catch-all route for docs
+
+components/
+└── AsciiDoc.tsx            # AsciiDoc renderer component
+
+content/
+├── _meta.ts                # Navigation configuration
+├── index.mdx               # Landing page
+├── guides/                 # Guide documents
+├── architecture/           # Architecture docs
+└── tutorials/              # Tutorial content
+----
+
+== Key Design Decisions
+
+=== Static Site Generation (SSG)
+
+*Why SSG?*
+
+* Fast page loads (pre-rendered HTML)
+* No server required
+* Easy to host anywhere
+* Better SEO
+* Reduced attack surface
+
+=== Nextra Framework
+
+*Why Nextra?*
+
+* Built specifically for documentation
+* Native MDX support
+* Built-in search (Pagefind)
+* Dark mode out of the box
+* Active community
+
+=== AsciiDoc Integration
+
+*Why AsciiDoc alongside MDX?*
+
+* More powerful than Markdown
+* Better for technical documentation
+* Native support for admonitions
+* Superior table handling
+* Semantic structure
+
+NOTE: AsciiDoc is rendered client-side using asciidoctor.js for maximum flexibility.
+
+== Data Flow
+
+[source]
+----
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│  MDX Files   │────▶│   Nextra     │────▶│   HTML/JS    │
+│  + AsciiDoc  │     │  Processor   │     │   Output     │
+└──────────────┘     └──────────────┘     └──────────────┘
+       │                    │                    │
+       ▼                    ▼                    ▼
+  ┌─────────┐        ┌───────────┐        ┌───────────┐
+  │ Content │        │   Build   │        │  Deploy   │
+  │ Authors │        │  Process  │        │  to CDN   │
+  └─────────┘        └───────────┘        └───────────┘
+----
+
+== Performance Considerations
+
+[cols="1,2"]
+|===
+|Optimization |Implementation
+
+|Code Splitting
+|Automatic via Next.js
+
+|Image Optimization
+|Disabled for static export (uses unoptimized)
+
+|Caching
+|Long-term caching for static assets
+
+|Search
+|Client-side Pagefind index
+
+|Bundle Size
+|Tree-shaking + minification
+|===
+
+TIP: Monitor bundle size with \`npm run build\` output to ensure optimal performance.
+`} />

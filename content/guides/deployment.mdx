@@ -1,0 +1,223 @@
+---
+title: Deployment Guide
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# Deployment
+
+<AsciiDoc content={`
+= Deployment Guide
+
+Deploy AVRO documentation to various platforms.
+
+== Deployment Options
+
+[cols="1,1,2"]
+|===
+|Platform |Type |Best For
+
+|GitHub Pages
+|Static
+|Open source projects, free hosting
+
+|Vercel
+|Static/SSR
+|Next.js projects, automatic deployments
+
+|Netlify
+|Static
+|JAMstack sites, form handling
+
+|AWS S3 + CloudFront
+|Static
+|Enterprise, custom domains
+
+|Docker
+|Container
+|Self-hosted, full control
+|===
+
+== GitHub Pages Deployment
+
+=== Automatic (GitHub Actions)
+
+The project includes a pre-configured workflow:
+
+[source,yaml]
+----
+# .github/workflows/nextjs.yml
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/deploy-pages@v4
+----
+
+=== Enable GitHub Pages
+
+1. Go to repository *Settings*
+2. Navigate to *Pages*
+3. Set Source to *GitHub Actions*
+4. Push to \`main\` branch to trigger deployment
+
+NOTE: Your site will be available at \`https://username.github.io/repo-name/\`
+
+== Vercel Deployment
+
+=== One-Click Deploy
+
+1. Visit https://vercel.com/new
+2. Import your GitHub repository
+3. Vercel auto-detects Next.js
+4. Click *Deploy*
+
+=== Manual Configuration
+
+Create \`vercel.json\`:
+
+[source,json]
+----
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "out",
+  "framework": "nextjs"
+}
+----
+
+== Docker Deployment
+
+=== Production Dockerfile
+
+[source,dockerfile]
+----
+# Build stage
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Production stage
+FROM nginx:alpine
+COPY --from=builder /app/out /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/nginx.conf
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+----
+
+=== Nginx Configuration
+
+[source,nginx]
+----
+# nginx.conf
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    server {
+        listen 80;
+        root /usr/share/nginx/html;
+        index index.html;
+
+        location / {
+            try_files $uri $uri.html $uri/ =404;
+        }
+
+        # Cache static assets
+        location /_next/static {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+    }
+}
+----
+
+=== Docker Compose
+
+[source,yaml]
+----
+# docker-compose.yml
+version: '3.8'
+services:
+  docs:
+    build: .
+    ports:
+      - "80:80"
+    restart: unless-stopped
+----
+
+== Environment-Specific Builds
+
+=== Staging Environment
+
+[source,bash]
+----
+# .env.staging
+NEXT_PUBLIC_APP_URL=https://staging.example.com
+NEXT_PUBLIC_ENABLE_ANALYTICS=false
+----
+
+Build for staging:
+
+[source,bash]
+----
+cp .env.staging .env.local
+npm run build
+----
+
+=== Production Environment
+
+[source,bash]
+----
+# .env.production
+NEXT_PUBLIC_APP_URL=https://docs.example.com
+NEXT_PUBLIC_ENABLE_ANALYTICS=true
+----
+
+IMPORTANT: Always test the production build locally before deploying:
+
+[source,bash]
+----
+npm run build
+npx serve out
+----
+
+== Post-Deployment Checklist
+
+* [ ] Verify all pages load correctly
+* [ ] Test search functionality
+* [ ] Check dark mode toggle
+* [ ] Validate external links
+* [ ] Test on mobile devices
+* [ ] Verify SSL certificate
+* [ ] Set up monitoring/analytics
+* [ ] Configure custom domain (if applicable)
+
+CAUTION: Remember to update \`basePath\` in \`next.config.mjs\` if deploying to a subdirectory.
+`} />

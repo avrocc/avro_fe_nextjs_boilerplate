@@ -1,0 +1,175 @@
+---
+title: Quick Start Tutorial
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# Quick Start
+
+<AsciiDoc content={`
+= Quick Start Tutorial
+
+Get AVRO documentation running in under 5 minutes.
+
+== Step 1: Clone the Repository
+
+[source,bash]
+----
+git clone https://github.com/avrocc/avro_fe_nextjs_boilerplate.git
+cd avro_fe_nextjs_boilerplate
+----
+
+== Step 2: Install Dependencies
+
+[source,bash]
+----
+npm install
+----
+
+This installs all required packages including:
+
+* Next.js 15
+* Nextra 4
+* Asciidoctor.js
+* React 19
+
+== Step 3: Start Development Server
+
+[source,bash]
+----
+npm run dev
+----
+
+[source]
+----
+▲ Next.js 15.x
+- Local: http://localhost:3000
+- Ready in 2.3s
+----
+
+== Step 4: Open in Browser
+
+Navigate to http://localhost:3000
+
+You should see the documentation site with:
+
+* Navigation sidebar
+* Dark mode toggle
+* Search functionality
+* This content!
+
+== Step 5: Edit Your First Page
+
+Open \`content/index.mdx\` in your editor:
+
+[source,mdx]
+----
+---
+title: Welcome
+---
+
+# Welcome to My Documentation
+
+Edit this content and see changes instantly!
+----
+
+TIP: Changes are hot-reloaded automatically. No need to restart the server.
+
+== Step 6: Add a New Page
+
+Create a new file \`content/my-page.mdx\`:
+
+[source,mdx]
+----
+---
+title: My New Page
+---
+
+# My New Page
+
+This is my first custom page!
+----
+
+Update \`content/_meta.ts\` to add navigation:
+
+[source,typescript]
+----
+export default {
+  index: 'Introduction',
+  'my-page': 'My New Page',  // Add this line
+  // ... other pages
+}
+----
+
+== Step 7: Add AsciiDoc Content
+
+Use the AsciiDoc component for rich formatting:
+
+[source,mdx]
+----
+import { AsciiDoc } from '../components/AsciiDoc'
+
+# My AsciiDoc Page
+
+<AsciiDoc content={\`
+= AsciiDoc Title
+
+This is *bold* and _italic_.
+
+NOTE: This is an admonition!
+
+[source,javascript]
+----
+console.log('Hello, AsciiDoc!')
+----
+\`} />
+----
+
+== Step 8: Build for Production
+
+[source,bash]
+----
+npm run build
+----
+
+Output is generated in the \`out/\` directory.
+
+== What's Next?
+
+Congratulations! You've completed the quick start. Continue with:
+
+* link:advanced-usage[Advanced Usage] - Custom components and theming
+* link:/docs/guides/configuration[Configuration Guide] - Detailed settings
+* link:/docs/architecture[Architecture] - Understand how it works
+
+== Quick Reference
+
+[cols="1,2"]
+|===
+|Command |Description
+
+|\`npm run dev\`
+|Start development server
+
+|\`npm run build\`
+|Build for production
+
+|\`npm run start\`
+|Serve production build locally
+|===
+
+== File Structure Cheatsheet
+
+[source]
+----
+content/
+├── _meta.ts         # Navigation order
+├── index.mdx        # Home page (/docs)
+├── page-name.mdx    # /docs/page-name
+└── folder/
+    ├── _meta.ts     # Section navigation
+    └── page.mdx     # /docs/folder/page
+----
+
+CAUTION: Remember to update \`_meta.ts\` when adding new pages, or they won't appear in navigation.
+`} />

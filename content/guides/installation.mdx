@@ -1,0 +1,145 @@
+---
+title: Installation Guide
+---
+
+import { AsciiDoc } from '../../components/AsciiDoc'
+
+# Installation
+
+<AsciiDoc content={`
+= Installation Guide
+
+This guide walks you through installing AVRO on your system.
+
+== System Requirements
+
+[cols="1,2"]
+|===
+|Component |Requirement
+
+|Operating System
+|macOS, Linux, or Windows 10+
+
+|Node.js
+|v18.17.0 or higher
+
+|Memory
+|Minimum 4GB RAM (8GB recommended)
+
+|Disk Space
+|At least 1GB free space
+|===
+
+== Installation Methods
+
+=== Method 1: npm (Recommended)
+
+[source,bash]
+----
+# Clone the repository
+git clone https://github.com/avrocc/avro_fe_nextjs_boilerplate.git
+
+# Navigate to project directory
+cd avro_fe_nextjs_boilerplate
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+----
+
+=== Method 2: yarn
+
+[source,bash]
+----
+# Clone and navigate
+git clone https://github.com/avrocc/avro_fe_nextjs_boilerplate.git
+cd avro_fe_nextjs_boilerplate
+
+# Install with yarn
+yarn install
+
+# Start development
+yarn dev
+----
+
+=== Method 3: Docker
+
+[source,dockerfile]
+----
+FROM node:20-alpine
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+
+RUN npm run build
+EXPOSE 3000
+CMD ["npm", "start"]
+----
+
+Build and run:
+
+[source,bash]
+----
+docker build -t avro-docs .
+docker run -p 3000:3000 avro-docs
+----
+
+== Verification
+
+After installation, verify everything works:
+
+[source,bash]
+----
+# Check Node.js version
+node --version
+
+# Run the development server
+npm run dev
+
+# Open http://localhost:3000 in your browser
+----
+
+NOTE: The first build may take a few minutes as dependencies are compiled.
+
+== Common Issues
+
+=== Node.js Version Mismatch
+
+If you see version errors:
+
+[source,bash]
+----
+# Using nvm
+nvm install 20
+nvm use 20
+
+# Or using volta
+volta install node@20
+----
+
+=== Permission Errors
+
+On Linux/macOS:
+
+[source,bash]
+----
+# Fix npm permissions
+mkdir ~/.npm-global
+npm config set prefix '~/.npm-global'
+export PATH=~/.npm-global/bin:$PATH
+----
+
+CAUTION: Avoid using \`sudo npm install\` as it can cause permission issues.
+
+== Next Steps
+
+After successful installation:
+
+1. Read the link:configuration[Configuration Guide]
+2. Explore the link:/docs/tutorials/quick-start[Quick Start Tutorial]
+3. Check the link:/docs/architecture[Architecture Overview]
+`} />
