@@ -1,0 +1,1 @@
+# avro_fe_nextjs_boilerplate
